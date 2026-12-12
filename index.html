@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%2315191e%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Arial%27 font-weight=%27900%27 font-style=%27italic%27 font-size=%2717%27 fill=%27%23d42a2f%27 text-anchor=%27middle%27%3EJ%3C/text%3E%3C/svg%3E">
 <title>Junior Auto Centro — Sistema</title>
-<meta name="claude:search" content="Sistema de oficina mecânica para venda de mão de obra: cadastro de clientes e veículos, ordens de serviço, quadro do mecânico em colunas e painel de faturamento do dono. Visual escuro com vermelho, menu lateral, cartões de números e gráfico de barras. Também chamado de sistema de OS, gestão de oficina ou painel de auto centro.">
+<meta name="claude:search" content="Sistema de oficina mecânica para venda de mão de obra: cadastro de clientes e veículos, ordens de serviço, quadro do mecânico em colunas e painel de faturamento do dono. Visual escuro com vermelho, menu lateral, cartões de números com variação, gráfico de barras dos últimos 14 dias, rosca por forma de pagamento, rankings e linha do tempo de atividade. Também chamado de sistema de OS, gestão de oficina ou painel de auto centro.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,7 +21,11 @@
     --t-xs:12px; --t-sm:13px; --t-md:15px; --t-lg:18px; --t-xl:22px; --t-2xl:26px;
     /* Curvas (Emil Kowalski) */
     --ease-out:cubic-bezier(.23,1,.32,1); --ease-in-out:cubic-bezier(.77,0,.175,1);
+    /* Paleta dos gráficos/cards — derivada das mesmas cores do sistema */
+    --c1:#d42a2f; --c2:#20252c; --c3:#8b8d98; --c4:#ec8f92; --c5:#c9cbd3;
+    --sh-xs:0 1px 2px #0b0d100d; --sh-sm:0 2px 8px #0b0d1012,0 1px 2px #0b0d100a;
   }
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   ::selection{background:#d42a2f26;color:var(--ink)}
   html{scrollbar-color:var(--mist2) transparent;caret-color:var(--accent)}
   :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
@@ -76,17 +80,141 @@
   .btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--mist)}
   @media (hover:hover) and (pointer:fine){.btn.red:hover{background:var(--accent-d);border-color:var(--accent-d)} .btn.ghost:hover{border-color:var(--ink)} .btn:not(.red):not(.ghost):hover{background:#262b33}}
   .btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
-  .card{background:var(--paper);border:1px solid var(--mist);border-radius:var(--r);padding:24px;overflow-x:auto;min-width:0}
+  .card{background:var(--paper);border:1px solid var(--mist);border-radius:var(--r);padding:24px;overflow-x:auto;min-width:0;box-shadow:var(--sh-xs)}
   .grid{display:grid;gap:16px}
   .grid>*{min-width:0}
-  .g2{grid-template-columns:1fr 1fr} .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
-  @media(max-width:1000px){.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+  .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .span2{grid-column:span 2}
+  .mb{margin-bottom:16px}
+  @media(max-width:1000px){.g4{grid-template-columns:1fr 1fr}.g2,.g3{grid-template-columns:1fr}.span2{grid-column:auto}}
+
+  /* ---- Cartão de dados (cabeçalho + corpo + rodapé) ---- */
+  .dc{background:var(--paper);border:1px solid var(--mist);border-radius:var(--r);box-shadow:var(--sh-xs);display:flex;flex-direction:column;min-width:0;overflow:hidden;transition:box-shadow 200ms ease}
+  @media (hover:hover) and (pointer:fine){.dc:hover{box-shadow:var(--sh-sm)}}
+  .dc-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;padding:16px 20px;border-bottom:1px solid var(--mist)}
+  .dc-h h2{margin:0;font-size:var(--t-md)}
+  .dc-h p{font-size:var(--t-sm);color:var(--pewter);margin-top:2px}
+  .dc-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .dc-b{padding:20px;flex:1;min-width:0;overflow-x:auto}
+  .dc-b.flush{padding:0}
+  .dc-f{border-top:1px solid var(--mist);background:#fafafb;padding:10px 20px;font-size:var(--t-sm)}
+  .link{background:none;border:0;padding:0;color:var(--ink);font-weight:600;font-size:var(--t-sm);cursor:pointer;border-radius:4px}
+  .link:hover{color:var(--accent)}
+  .eyebrow{display:inline-flex;align-items:center;margin-bottom:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:#fdf0f0;border:1px solid #f3c9ca}
+  @media(max-width:720px){.dc-b.flush table:not(.curta){min-width:600px}}
+  .dc-b.flush table th{background:#fafafb;padding-top:10px;text-transform:uppercase;font-size:11px;font-weight:600;letter-spacing:.06em}
+  .dc-b.flush th:first-child,.dc-b.flush td:first-child{padding-left:20px}
+  .dc-b.flush th:last-child,.dc-b.flush td:last-child{padding-right:20px}
+
+  /* ---- Cartões de número (KPI) ---- */
+  .stat{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:12px;width:100%;text-align:left;color:inherit;background:var(--paper);border:1px solid var(--mist);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh-xs);transition:transform 200ms var(--ease-out),box-shadow 200ms ease,border-color 150ms ease}
+  button.stat{cursor:pointer}
+  button.stat:active{transform:scale(.98)}
+  @media (hover:hover) and (pointer:fine){.stat:hover{transform:translateY(-2px);box-shadow:var(--sh-sm)}}
+  .stat.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+  .stat .stripe{position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 70%,transparent),color-mix(in srgb,var(--ac) 18%,transparent) 55%,transparent);pointer-events:none}
+  .stat-top{display:grid;grid-template-columns:1fr auto;align-items:start;gap:6px 12px}
+  .stat-l{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--pewter)}
+  .stat-v{display:block;grid-column:1/-1;font-size:clamp(20px,1.1vw + 12px,26px);font-weight:600;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .stat-ic{grid-row:1;grid-column:2;width:34px;height:34px;margin:-4px -2px 0 0;border-radius:9px;display:grid;place-items:center;color:var(--ac);background:color-mix(in srgb,var(--ac) 9%,transparent);border:1px solid color-mix(in srgb,var(--ac) 22%,transparent)}
+  .stat-ic svg{width:17px;height:17px}
+  .stat-f{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:var(--t-sm);color:var(--pewter)}
+  .stat.compact{padding:12px 14px;gap:6px}
+  .stat.compact .stat-v{font-size:22px}
+  .trend{display:inline-flex;align-items:center;gap:2px;padding:1px 7px 1px 5px;border-radius:999px;border:1px solid;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .trend svg{width:12px;height:12px;stroke-width:2.2}
+  .trend.bom{color:#fff;background:var(--carbon);border-color:var(--carbon)}
+  .trend.ruim{color:var(--accent);background:#fdf0f0;border-color:#f3c9ca}
+  .trend.zero{color:var(--pewter);background:var(--fog);border-color:var(--mist)}
+
+  /* ---- Controle segmentado compacto ---- */
+  .segc{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--paper);border:1px solid var(--mist);border-radius:10px}
+  .segc button{border:0;background:none;padding:5px 10px;border-radius:7px;font-size:var(--t-sm);font-weight:500;color:var(--graphite);cursor:pointer;transition:background-color 150ms ease,color 150ms ease}
+  .segc button:hover{color:var(--ink);background:var(--fog)}
+  .segc button.on{background:var(--carbon);color:#fff}
+
+  /* ---- Barras dos últimos 14 dias ---- */
+  .bars-w{display:flex;flex-direction:column;height:100%}
+  .bars{display:flex;align-items:flex-end;gap:8px;flex:1;min-height:210px;padding-top:12px}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
+  .bar i{display:block;width:100%;background:var(--ink);border-radius:4px 4px 0 0;min-height:2px;transform-origin:bottom}
+  .entra .bar i{animation:cresce 600ms var(--ease-out) both;animation-delay:calc(var(--i) * 28ms)}
+  .entra .bar small:first-child{animation:aparece 300ms ease both;animation-delay:calc(300ms + var(--i) * 28ms)}
+  @keyframes cresce{from{transform:scaleY(0)}}
+  .bar:last-child i{background:var(--accent)}
+  .bar.zero i{background:var(--mist)}
+  .bar small{font-size:11px;color:var(--pewter);font-variant-numeric:tabular-nums;white-space:nowrap}
+  @media(max-width:720px){.bars{gap:4px}.bar small:first-child{display:none}.bar:nth-child(even) small:last-child{visibility:hidden}}
+  .bars-sum{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:16px;padding-top:12px;border-top:1px solid var(--mist);font-size:12px;color:var(--pewter)}
+  .bars-sum b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  .bars-sum .lg{margin-left:auto}
+  .lg{display:inline-flex;align-items:center;gap:6px}
+  .lg i{width:10px;height:10px;border-radius:2px;background:var(--accent)}
+  /* ---- Rosca (forma de pagamento) ---- */
+  .dn{display:grid;justify-items:center;gap:16px}
+  .dn-c{position:relative;width:168px;height:168px}
+  .dn-c svg{width:100%;height:100%;overflow:visible}
+  .dn-c path,.dn-c circle{transition:opacity 200ms ease,transform 200ms var(--ease-out);transform-origin:84px 84px}
+  .dn.ativo [data-s]:not(.on){opacity:.35}
+  .dn [data-s].on{transform:scale(1.04)}
+  .dn-m{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+  .dn-m small{font-size:11px;color:var(--pewter);text-transform:uppercase;letter-spacing:.06em;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dn-m b{font-size:18px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .leg{list-style:none;width:100%;display:grid;gap:2px}
+  .dn{container-type:inline-size}
+  .leg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @container (max-width:330px){.leg small{display:none}}
+  .leg button{width:100%;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:8px;padding:6px 8px;border:0;border-radius:8px;background:none;text-align:left;cursor:pointer;font-size:var(--t-sm);color:var(--ink)}
+  .leg button:hover,.leg button.on{background:var(--fog)}
+  .leg i{width:10px;height:10px;border-radius:50%}
+  .leg small{color:var(--pewter);font-variant-numeric:tabular-nums}
+  .leg b{font-weight:600;font-variant-numeric:tabular-nums;min-width:48px;text-align:right}
+
+  /* ---- Ranking em barras ---- */
+  .rk{display:grid;gap:14px}
+  .rk-t{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:6px}
+  .rk-t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rk-t b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rk-t small{color:var(--pewter);font-weight:400;margin-right:6px}
+  .rk-b{height:8px;background:var(--fog);border-radius:999px;overflow:hidden}
+  .rk-b i{display:block;height:100%;border-radius:999px;transform-origin:left}
+  .entra .rk-b i{animation:largura 700ms var(--ease-out) both;animation-delay:200ms}
+  @keyframes largura{from{transform:scaleX(0)}}
+
+  /* ---- Lista de alertas (pendências) ---- */
+  .al,.rk,.tl{grid-template-columns:minmax(0,1fr)}
+  .al{list-style:none;display:grid;gap:10px}
+  .al li{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid var(--mist);border-radius:10px;background:#fafafb}
+  .al .ic{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--mist);background:var(--paper);color:var(--graphite)}
+  .al .ic svg{width:16px;height:16px}
+  .al .ic.red{color:var(--accent);background:#fdf0f0;border-color:#f3c9ca}
+  .al li > div{flex:1;min-width:0}
+  .al b{display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .al .meta{font-size:var(--t-sm);color:var(--pewter)}
+  .al .fim{display:grid;justify-items:end;gap:6px;flex:none;font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
+
+  /* ---- Linha do tempo (atividade) ---- */
+  .tl{list-style:none;position:relative;display:grid;gap:16px}
+  .tl::before{content:"";position:absolute;left:15px;top:12px;bottom:12px;border-left:1px solid var(--mist)}
+  .tl li{position:relative;display:flex;gap:12px;align-items:flex-start}
+  .tl .ic{position:relative;flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--mist);background:var(--fog);color:var(--graphite);box-shadow:0 0 0 4px var(--paper)}
+  .tl .ic svg{width:14px;height:14px}
+  .tl .ic.dark{background:var(--carbon);border-color:var(--carbon);color:#fff}
+  .tl .ic.red{background:#fdf0f0;border-color:#f3c9ca;color:var(--accent)}
+  .tl p{font-size:14px;line-height:1.4;padding-top:5px}
+  .tl small{display:block;margin-top:2px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--steel)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .chip{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:1px solid var(--mist);border-radius:999px;font-size:var(--t-sm);font-weight:500;background:var(--paper)}
+  .chip i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--carbon);color:#fff;font-style:normal;font-size:11px;font-weight:600}
   @media(max-width:720px){
     #app{grid-template-columns:1fr}
     aside{display:grid;grid-template-columns:1fr auto;align-items:center;position:sticky;top:0;z-index:5}
     aside .brand{font-size:17px;padding:14px 16px 10px}
     .who{border:0;padding:10px 16px 6px;text-align:right;grid-row:1;grid-column:2}
-    .bars{gap:4px}.bar small:first-child{display:none}.who>span,.who b{display:none}.who button{margin:0}
+    .who>span,.who b{display:none}.who button{margin:0}
+    /* alvos de toque de 44px no celular */
+    .btn,.btn.sm,.segc button,.who button,nav button,.leg button,.x{min-height:44px}
+    .btn.sm{padding:10px 14px}.link{display:inline-flex;align-items:center;min-height:44px}
     nav{grid-column:1/-1;display:flex;overflow-x:auto;scrollbar-width:none;padding:4px 10px 10px;gap:4px}
     nav button{flex:none;white-space:nowrap;padding:8px 12px}
     main{padding:20px 16px 40px}
@@ -111,7 +239,8 @@
   .empty b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
   .search{max-width:300px}
 
-  .tag{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:var(--r-sm);font-size:12px;font-weight:500;background:var(--fog);color:var(--graphite);white-space:nowrap}
+  .tag{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;border:1px solid var(--mist);font-size:12px;font-weight:500;background:var(--fog);color:var(--graphite);white-space:nowrap}
+  .t-concluida{border-color:#f3c9ca}
   .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mist2)}
   .t-andamento::before{background:var(--ink)}
   .t-concluida{color:var(--accent);background:#fdf0f0} .t-concluida::before{background:var(--accent)}
@@ -126,45 +255,23 @@
   .seg button[aria-pressed=true] b{color:#fff}
   @media (hover:hover) and (pointer:fine){.seg button[aria-pressed=false]:hover{background:var(--fog)}}
   @media(max-width:720px){.seg{grid-template-columns:1fr 1fr}}
-  .resumo{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 40px;padding:24px}
-  .resumo .big span{font-size:var(--t-sm);color:var(--pewter);font-weight:500}
-  .resumo .big b{display:block;font-size:40px;line-height:1.05;font-weight:600;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin-top:6px}
-  .resumo dl{display:flex;flex-wrap:wrap;gap:12px 32px;padding-left:32px;border-left:1px solid var(--mist)}
-  .resumo dt{font-size:var(--t-sm);color:var(--pewter)}
-  .resumo dd{font-size:var(--t-lg);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-  .resumo dd.alerta{color:var(--accent)}
-  @media(max-width:720px){.resumo dl{padding-left:0;border-left:0}}
-  .stats{display:flex;gap:20px;flex-wrap:wrap;color:var(--pewter);font-size:var(--t-sm);margin-top:6px}
-  .stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-
   .board{display:grid;gap:16px;overflow-x:auto}
   .col{background:transparent;border-top:2px solid var(--ink);padding:12px 0;min-height:200px}
   .col h3{font-size:13px;font-weight:600;margin:0 2px 12px;display:flex;justify-content:space-between}
   .col h3 span{color:var(--pewter);font-weight:500}
-  .os{background:var(--paper);border:1px solid var(--mist);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}
+  .os{position:relative;overflow:hidden;background:var(--paper);border:1px solid var(--mist);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;box-shadow:var(--sh-xs);transition:box-shadow 200ms ease}
+  .os::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--st,var(--c3)),transparent)}
+  .os.s-andamento{--st:var(--c2)} .os.s-concluida{--st:var(--c1)}
+  @media (hover:hover) and (pointer:fine){.os:hover{box-shadow:var(--sh-sm)}}
   .os .n{font-size:12px;color:var(--pewter);font-weight:500;font-variant-numeric:tabular-nums}
   .os b{display:block;margin:4px 0 2px;font-weight:600}
   .os .meta{font-size:13px;color:var(--graphite)}
   .os .val{font-weight:600;margin:8px 0 0;font-variant-numeric:tabular-nums}
   .os .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 
-  .bars{display:flex;align-items:flex-end;gap:8px;height:190px;padding-top:12px}
-  .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
-  .bar i{display:block;width:100%;background:var(--ink);border-radius:4px 4px 0 0;min-height:2px;transform-origin:bottom}
-  .entra .bar i{animation:cresce 600ms var(--ease-out) both;animation-delay:calc(var(--i) * 28ms)}
-  .entra .bar small:first-child{animation:aparece 300ms ease both;animation-delay:calc(300ms + var(--i) * 28ms)}
-  @keyframes cresce{from{transform:scaleY(0)}}
   @keyframes aparece{from{opacity:0}}
-  .bar:last-child i{background:var(--accent)}
-  .bar.zero i{background:var(--mist)}
-  .bar small{font-size:11px;color:var(--pewter);font-variant-numeric:tabular-nums}
-  .rank{display:grid;gap:14px}
-  .rank div{display:grid;grid-template-columns:1fr auto;gap:6px;font-size:14px}
-  .rank b{font-weight:600;font-variant-numeric:tabular-nums}
-  .rank .track{grid-column:1/-1;height:4px;background:var(--fog);border-radius:2px;overflow:hidden}
-  .rank .track i{display:block;height:100%;background:var(--ink);transform-origin:left}
-  .entra .rank .track i{animation:largura 700ms var(--ease-out) both;animation-delay:200ms}
-  @keyframes largura{from{transform:scaleX(0)}}
+  .entra .stat{animation:sobe 420ms var(--ease-out) both;animation-delay:calc(var(--i,0) * 45ms)}
+  @keyframes sobe{from{opacity:0;transform:translateY(6px)}}
 
   dialog{border:1px solid var(--mist);border-radius:16px;padding:0;width:min(620px,94vw);box-shadow:0 24px 64px #0b0d1033;margin:auto;
     opacity:0;transform:scale(.96);transition:opacity 150ms ease,transform 150ms var(--ease-out),overlay 150ms allow-discrete,display 150ms allow-discrete}
@@ -302,7 +409,95 @@ const MENUS = {
   gerente: [['clientes','users','Clientes'], ['ordens','doc','Ordens de serviço'], ['quadro','board','Quadro da oficina'], ['servicos','tag','Tabela de mão de obra']],
   dono:    [['faturamento','chart','Faturamento'], ['clientes','users','Clientes'], ['ordens','doc','Ordens de serviço'], ['servicos','tag','Tabela de mão de obra']]
 };
-const ICONES = {"wrench": "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5\"/>", "doc": "<path d=\"M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h6\"/>", "board": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M9 4v16M15 4v16\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"1.2\"/>"};
+const ICONES = {"wrench": "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5\"/>", "doc": "<path d=\"M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h6\"/>", "board": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M9 4v16M15 4v16\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"1.2\"/>",
+  "money": "<path d=\"M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\"/>",
+  "receipt": "<path d=\"M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2zM9 7h6M9 11h6M9 15h4\"/>",
+  "alert": "<path d=\"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01\"/>",
+  "check": "<path d=\"M20 6 9 17l-5-5\"/>",
+  "inbox": "<path d=\"M22 12h-6l-2 3h-4l-2-3H2\"/><path d=\"M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z\"/>",
+  "car": "<path d=\"M3 13l2-6h14l2 6v5h-2.2M3 13v5h2.2M3 13h18M8.8 18h6.4\"/><circle cx=\"7\" cy=\"18\" r=\"1.8\"/><circle cx=\"17\" cy=\"18\" r=\"1.8\"/>",
+  "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>",
+  "up": "<path d=\"M7 17 17 7M8 7h9v9\"/>", "down": "<path d=\"M7 7l10 10M17 8v9H8\"/>", "minus": "<path d=\"M5 12h14\"/>"};
+const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n]}</svg>`;
+
+/* ================= COMPONENTES VISUAIS (cartões / gráficos) ================= */
+const pct1 = v => v.toLocaleString('pt-BR', {minimumFractionDigits:1, maximumFractionDigits:1});
+const kbrl = v => v >= 1000 ? 'R$ ' + (v/1000).toLocaleString('pt-BR', {maximumFractionDigits:1}) + 'k' : 'R$ ' + Math.round(v);
+const quando = t => { const s = (Date.now() - t) / 1000;
+  if (s < 60) return 'agora'; if (s < 3600) return `há ${Math.floor(s/60)} min`; if (s < 86400) return `há ${Math.floor(s/3600)} h`;
+  if (s < 172800) return 'ontem'; if (s < 7*86400) return `há ${Math.floor(s/86400)} dias`; return dia(t); };
+function trend(v){
+  if (v == null) return '';
+  const zero = Math.abs(v) < .05;
+  return `<span class="trend ${zero ? 'zero' : v > 0 ? 'bom' : 'ruim'}">${ico(zero ? 'minus' : v > 0 ? 'up' : 'down')}${pct1(Math.abs(v))}%</span>`;
+}
+/* Cartão de número: rótulo, valor, ícone com cor de destaque, variação e dica */
+function stat({label, value, delta, hint, icon, cor = 'c2', onclick, on, testid, compact, i = 0}){
+  const tag = onclick ? 'button' : 'div';
+  return `<${tag} class="stat${compact ? ' compact' : ''}${on ? ' on' : ''}" style="--ac:var(--${cor});--i:${i}" ${onclick ? `type="button" onclick="${onclick}" aria-pressed="${!!on}"` : ''}>
+    <span class="stripe" aria-hidden="true"></span>
+    <span class="stat-top"><span class="stat-l">${label}</span>${icon ? `<span class="stat-ic" aria-hidden="true">${ico(icon)}</span>` : ''}
+      <span class="stat-v"${testid ? ` data-testid="${testid}"` : ''}>${value}</span></span>
+    ${delta != null || hint ? `<span class="stat-f">${trend(delta)}${hint ? `<span>${hint}</span>` : ''}</span>` : ''}
+  </${tag}>`;
+}
+/* Cartão de dados: cabeçalho (selo, título, descrição, ação), corpo e rodapé */
+function dc({title, desc, eyebrow, action, body, footer, flush, cls = ''}){
+  return `<section class="dc ${cls}">
+    <header class="dc-h"><div>${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ''}<h2>${title}</h2>${desc ? `<p>${desc}</p>` : ''}</div>${action ? `<div class="dc-a">${action}</div>` : ''}</header>
+    <div class="dc-b${flush ? ' flush' : ''}">${body}</div>${footer ? `<footer class="dc-f">${footer}</footer>` : ''}
+  </section>`;
+}
+const vazio = (t, d) => `<div class="empty" style="padding:28px 8px"><b>${t}</b>${d || ''}</div>`;
+
+/* Gráfico de barras dos últimos 14 dias (o mesmo formato de antes): hoje em vermelho */
+const grafBarras = dias => {
+  const max = Math.max(...dias.map(d => d.v), 1), tot = dias.reduce((s, d) => s + d.v, 0);
+  const pico = dias.reduce((a, b) => b.v > a.v ? b : a, dias[0]);
+  return `<div class="bars-w"><div class="bars">${dias.map((d, k) => `<div style="--i:${k}" class="bar ${d.v ? '' : 'zero'}" title="${d.title}: ${brl(d.v)}">
+      <small>${d.v ? kbrl(d.v).replace('R$ ', '') : ''}</small><i style="height:${d.v/max*100}%"></i><small>${d.label}</small></div>`).join('')}</div>
+    <div class="bars-sum"><span>Total dos 14 dias: <b>${brl(tot)}</b></span>${pico.v ? `<span>Melhor dia: <b>${pico.label} · ${brl(pico.v)}</b></span>` : ''}<span class="lg"><i></i>Hoje</span></div></div>`;
+};
+/* Rosca: divisão por categoria, com legenda interativa */
+function rosca(itens){
+  const tot = itens.reduce((s, [, v]) => s + v, 0), C = 84, R = 78, r = 54;
+  let a = -Math.PI / 2;
+  const pos = (rad, ang) => `${(C + rad*Math.cos(ang)).toFixed(2)} ${(C + rad*Math.sin(ang)).toFixed(2)}`;
+  const fatias = itens.map(([k, v], i) => {
+    const f = v / tot, ang = f * 2 * Math.PI, a0 = a, a1 = a + ang, g = ang > Math.PI ? 1 : 0; a = a1;
+    const cor = `var(--c${i % 5 + 1})`;
+    const forma = f > .9999 ? `<circle data-s="${i}" cx="${C}" cy="${C}" r="${(R + r)/2}" fill="none" stroke="${cor}" stroke-width="${R - r}"/>`
+      : `<path data-s="${i}" d="M${pos(R,a0)} A${R} ${R} 0 ${g} 1 ${pos(R,a1)} L${pos(r,a1)} A${r} ${r} 0 ${g} 0 ${pos(r,a0)}Z" fill="${cor}" stroke="#fff" stroke-width="2.5"/>`;
+    return {k, v, f, cor, forma};
+  });
+  return `<div class="dn" data-total="${tot}">
+    <div class="dn-c"><svg viewBox="0 0 168 168" aria-hidden="true">${fatias.map(s => s.forma).join('')}</svg>
+      <div class="dn-m"><small>Total</small><b>${kbrl(tot)}</b></div></div>
+    <ul class="leg" aria-label="Divisão por forma de pagamento">${fatias.map((s, i) => `<li><button type="button" data-s="${i}" data-k="${esc(s.k)}" data-f="${pct1(s.f*100)}" title="${esc(s.k)}: ${brl(s.v)}">
+      <i style="background:${s.cor}"></i><span>${esc(s.k)}</span><small>${brl(s.v)}</small><b>${pct1(s.f*100)}%</b></button></li>`).join('')}</ul>
+  </div>`;
+}
+function ligarRosca(){
+  const el = document.querySelector('.dn'); if (!el) return;
+  const meio = el.querySelector('.dn-m'), padrao = meio.innerHTML;
+  const set = i => {
+    el.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x.dataset.s === i));
+    el.classList.toggle('ativo', i != null);
+    if (i == null) { meio.innerHTML = padrao; return; }
+    const b = el.querySelector(`button[data-s="${i}"]`);
+    meio.innerHTML = `<small>${esc(b.dataset.k)}</small><b>${b.dataset.f}%</b>`;
+  };
+  el.querySelectorAll('[data-s]').forEach(x => {
+    x.addEventListener('pointerenter', () => set(x.dataset.s)); x.addEventListener('pointerleave', () => set(null));
+    x.addEventListener('focus', () => set(x.dataset.s)); x.addEventListener('blur', () => set(null));
+  });
+}
+
+/* Ranking em barras coloridas */
+const barras = arr => arr.length ? `<div class="rk">${arr.map(([k, v, extra], i) => `<div>
+  <div class="rk-t"><span>${esc(k)}</span><b>${extra ? `<small>${extra}</small>` : ''}${brl(v)}</b></div>
+  <div class="rk-b" role="meter" aria-valuemin="0" aria-valuemax="${arr[0][1]}" aria-valuenow="${v}" aria-label="${esc(k)}: ${brl(v)}"><i style="width:${v/arr[0][1]*100}%;background:var(--c${i % 5 + 1})"></i></div>
+</div>`).join('')}</div>` : vazio('Nenhum pagamento neste período', '');
 let perfil = null, tela = null, telaAnterior = null;
 function entrar(p){
   perfil = p;
@@ -327,8 +522,7 @@ function telaClientes(){
   M(`
   <div class="head"><div><h1>Clientes</h1><div class="sub">${db.clientes.length} cadastrado(s)</div></div></div>
   <div class="grid">
-    <div class="card">
-      <h2>${editCli ? 'Editar cliente' : 'Novo cliente'}</h2>
+    ${dc({title: editCli ? 'Editar cliente' : 'Novo cliente', desc: 'Dados de contato e do veículo', eyebrow: editCli ? 'Editando' : '', body: `
       <form id="form-cli" onsubmit="salvarCliente(event)">
         <div class="row">
           <label>Nome completo<input name="nome" required value="${esc(c.nome)}" data-testid="cli-nome"></label>
@@ -344,14 +538,11 @@ function telaClientes(){
           <button class="btn red" data-testid="cli-salvar">${editCli ? 'Salvar alterações' : 'Cadastrar cliente'}</button>
           ${editCli ? '<button type="button" class="btn ghost" onclick="editCli=null;telaClientes()">Cancelar</button>' : ''}
         </div>
-      </form>
-    </div>
-    <div class="card">
-      <div class="head" style="margin-bottom:10px"><h2 style="margin:0">Lista de clientes</h2>
-        <input class="search" placeholder="Buscar por nome, telefone ou placa…" oninput="filtrarCli(this.value)" data-testid="cli-busca"></div>
-      <table><thead><tr><th>Nome</th><th>Telefone</th><th>Veículo</th><th>Placa</th><th class="num">Serviços</th><th></th></tr></thead>
-      <tbody id="lista-cli" data-testid="lista-clientes"></tbody></table>
-    </div>
+      </form>`})}
+    ${dc({title: 'Lista de clientes', desc: 'Clique em “+ OS” para abrir uma ordem para o cliente', flush: true,
+      action: `<input class="search" placeholder="Buscar por nome, telefone ou placa…" oninput="filtrarCli(this.value)" data-testid="cli-busca">`,
+      body: `<table><thead><tr><th>Nome</th><th>Telefone</th><th>Veículo</th><th>Placa</th><th class="num">Serviços</th><th></th></tr></thead>
+      <tbody id="lista-cli" data-testid="lista-clientes"></tbody></table>`})}
   </div>`);
   filtrarCli('');
 }
@@ -384,13 +575,21 @@ function mascCpf(i){ let v=i.value.replace(/\D/g,'').slice(0,11); i.value=v.repl
 let filtroOS = 'todas';
 function telaOrdens(){
   const lista = db.ordens.filter(o => filtroOS === 'todas' || o.status === filtroOS);
+  const de = s => db.ordens.filter(o => o.status === s), soma = l => l.reduce((t, o) => t + totalOS(o), 0);
+  const hoje = new Date().toDateString(), pagasHoje = de('paga').filter(o => new Date(o.pagaEm).toDateString() === hoje);
+  const filtrar = s => `filtroOS=filtroOS==='${s}'?'todas':'${s}';telaOrdens()`;
   M(`
   <div class="head"><div><h1>Ordens de serviço</h1><div class="sub">Venda de mão de obra</div></div>
     <button class="btn red" onclick="novaOS()" data-testid="nova-os">+ Nova ordem</button></div>
-  <div class="card">
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
-      ${['todas','aberta','andamento','concluida','paga'].map(s => `<button class="btn sm ${filtroOS===s?'':'ghost'}" onclick="filtroOS='${s}';telaOrdens()">${s==='todas'?'Todas':STATUS[s]}</button>`).join('')}
-    </div>
+  <div class="grid g4 mb">
+    ${stat({label:'Abertas', value: de('aberta').length, hint: `${brl(soma(de('aberta')))} em serviços`, icon:'inbox', cor:'c3', onclick: filtrar('aberta'), on: filtroOS==='aberta'})}
+    ${stat({label:'Em andamento', value: de('andamento').length, hint: `${brl(soma(de('andamento')))} em serviços`, icon:'wrench', cor:'c2', onclick: filtrar('andamento'), on: filtroOS==='andamento'})}
+    ${stat({label:'Prontas p/ entregar', value: de('concluida').length, hint: `${brl(soma(de('concluida')))} a receber`, icon:'check', cor:'c1', onclick: filtrar('concluida'), on: filtroOS==='concluida'})}
+    ${stat({label:'Pagas hoje', value: pagasHoje.length, hint: `${brl(soma(pagasHoje))} recebidos`, icon:'money', cor:'c4', onclick: filtrar('paga'), on: filtroOS==='paga'})}
+  </div>
+  ${dc({title: 'Lista de ordens', desc: `${lista.length} ordem(ns) · ${filtroOS === 'todas' ? 'todos os status' : STATUS[filtroOS].toLowerCase()}`, flush: true,
+    action: `<div class="segc" role="group" aria-label="Filtrar por status">${['todas','aberta','andamento','concluida','paga'].map(s => `<button class="${filtroOS===s?'on':''}" aria-pressed="${filtroOS===s}" onclick="filtroOS='${s}';telaOrdens()">${s==='todas'?'Todas':STATUS[s]}</button>`).join('')}</div>`,
+    body: `
     <table><thead><tr><th>Nº</th><th>Data</th><th>Cliente / Veículo</th><th>Serviços</th><th>Mecânico</th><th>Status</th><th class="num">Total</th><th></th></tr></thead>
     <tbody data-testid="lista-ordens">${lista.length ? lista.map(o => { const c = cliente(o.clienteId); return `
       <tr><td><b>#${o.numero}</b></td><td>${dia(o.criadaEm)}</td>
@@ -399,8 +598,7 @@ function telaOrdens(){
       <td><span class="tag t-${o.status}">${STATUS[o.status]}</span></td>
       <td class="num"><b>${brl(totalOS(o))}</b></td>
       <td class="num" style="white-space:nowrap">${acoesOS(o)}</td></tr>`}).join('')
-      : `<tr><td colspan="8" class="empty"><b>${filtroOS==='todas' ? 'Nenhuma ordem de serviço ainda' : 'Nenhuma ordem com esse status'}</b>${filtroOS==='todas' ? 'Clique em “+ Nova ordem” para lançar a primeira mão de obra.' : 'Escolha outro filtro acima.'}</td></tr>`}</tbody></table>
-  </div>`);
+      : `<tr><td colspan="8" class="empty"><b>${filtroOS==='todas' ? 'Nenhuma ordem de serviço ainda' : 'Nenhuma ordem com esse status'}</b>${filtroOS==='todas' ? 'Clique em “+ Nova ordem” para lançar a primeira mão de obra.' : 'Escolha outro filtro acima.'}</td></tr>`}</tbody></table>`})}`);
 }
 function acoesOS(o){
   const b = [];
@@ -483,7 +681,7 @@ function telaQuadro(){
   const col = st => { const l = os.filter(o => o.status === st); return `
     <div class="col" data-testid="col-${st}"><h3>${STATUS[st]} <span>${l.length}</span></h3>
     ${l.map(o => { const c = cliente(o.clienteId); return `
-      <div class="os" style="view-transition-name:os-${o.id}">
+      <div class="os s-${o.status}" style="view-transition-name:os-${o.id}">
         <div class="n">OS #${o.numero} · ${esc(o.mecanico)}</div>
         <b>${esc(c.modelo||'')} — ${esc(c.placa||'')}</b>
         <div class="meta">${esc(c.nome)}</div>
@@ -495,14 +693,19 @@ function telaQuadro(){
     </div>`; };
   const pagasHoje = db.ordens.filter(o => o.status==='paga' && new Date(o.pagaEm).toDateString() === new Date().toDateString());
   M(`
-  <div class="head"><div><h1>Quadro da oficina</h1>
-    <div class="stats"><span><b>${os.length}</b> no pátio</span><span><b>${os.filter(o=>o.status==='andamento').length}</b> em andamento</span><span><b>${os.filter(o=>o.status==='concluida').length}</b> prontos para entregar</span><span><b>${pagasHoje.length}</b> entregues hoje</span></div></div>
+  <div class="head"><div><h1>Quadro da oficina</h1><div class="sub">Carros no pátio, do recebimento à entrega</div></div>
     <div style="display:flex;gap:8px">
       <select onchange="filtroMec=this.value;telaQuadro()" style="width:auto" data-testid="filtro-mecanico">
         <option value="todos">Todos os mecânicos</option>${db.mecanicos.map(m=>`<option ${filtroMec===m?'selected':''}>${esc(m)}</option>`).join('')}
       </select>
       <button class="btn red" onclick="novaOS()">+ Nova ordem</button>
     </div></div>
+  <div class="grid g4 mb">
+    ${stat({label:'No pátio', value: os.length, icon:'car', cor:'c2', compact:true, hint: filtroMec === 'todos' ? 'todos os mecânicos' : esc(filtroMec)})}
+    ${stat({label:'Em andamento', value: os.filter(o=>o.status==='andamento').length, icon:'wrench', cor:'c3', compact:true, hint:'sendo feitos agora'})}
+    ${stat({label:'Prontos p/ entregar', value: os.filter(o=>o.status==='concluida').length, icon:'check', cor:'c1', compact:true, hint:'aguardando o cliente'})}
+    ${stat({label:'Entregues hoje', value: pagasHoje.length, icon:'money', cor:'c4', compact:true, hint: brl(pagasHoje.reduce((s,o)=>s+totalOS(o),0))})}
+  </div>
   <div class="board" style="grid-template-columns:repeat(3,minmax(240px,1fr))">${col('aberta')}${col('andamento')}${col('concluida')}</div>`);
 }
 
@@ -512,24 +715,23 @@ function telaServicos(){
   M(`
   <div class="head"><div><h1>Tabela de mão de obra</h1><div class="sub">Preços sugeridos — podem ser ajustados em cada OS</div></div></div>
   <div class="grid g2">
-    <div class="card">
-      <table><thead><tr><th>Serviço</th><th class="num">Preço</th><th></th></tr></thead><tbody>
-      ${db.servicos.map((s,i) => `<tr><td>${esc(s.nome)}</td><td class="num">${brl(s.preco)}</td>
+    ${dc({title: 'Serviços e preços', desc: `${db.servicos.length} serviço(s) na tabela`, flush: true, body: `
+      <table class="curta"><thead><tr><th>Serviço</th><th class="num">Preço</th><th></th></tr></thead><tbody>
+      ${db.servicos.map((s,i) => `<tr><td>${esc(s.nome)}</td><td class="num"><b>${brl(s.preco)}</b></td>
         <td class="num">${podeEditar?`<button class="btn ghost sm" onclick="db.servicos.splice(${i},1);salvar();telaServicos()">Remover</button>`:''}</td></tr>`).join('')}
-      </tbody></table>
-    </div>
+      </tbody></table>`})}
     <div class="grid" style="align-content:start">
-      <div class="card"><h2>Novo serviço</h2>
+      ${dc({title: 'Novo serviço', desc: 'Entra na lista de sugestões da OS', body: `
         <form onsubmit="event.preventDefault();const f=new FormData(this);db.servicos.push({nome:f.get('nome').trim(),preco:Number(f.get('preco'))});salvar();telaServicos()">
           <div class="row"><label>Nome<input name="nome" required></label><label>Preço (R$)<input name="preco" type="number" min="0" step="0.01" required></label></div>
           <button class="btn red">Adicionar</button>
-        </form></div>
-      <div class="card"><h2>Mecânicos</h2>
-        <p class="sub" style="margin-bottom:10px">${db.mecanicos.map(esc).join(' · ')}</p>
+        </form>`})}
+      ${dc({title: 'Mecânicos', desc: `${db.mecanicos.length} na equipe`, body: `
+        <div class="chips">${db.mecanicos.map(m => `<span class="chip"><i aria-hidden="true">${esc(m.trim()[0] || '?').toUpperCase()}</i>${esc(m)}</span>`).join('')}</div>
         <form onsubmit="event.preventDefault();const n=new FormData(this).get('nome').trim();if(n&&!db.mecanicos.includes(n)){db.mecanicos.push(n);salvar()}telaServicos()">
           <div class="row"><label>Adicionar mecânico<input name="nome" required></label></div>
           <button class="btn">Adicionar</button>
-        </form></div>
+        </form>`})}
     </div>
   </div>`);
 }
@@ -546,16 +748,37 @@ function telaFaturamento(){
   const ticket = noPeriodo.length ? fatPer / noPeriodo.length : 0;
   const aReceber = db.ordens.filter(o => o.status !== 'paga').reduce((s,o)=>s+totalOS(o),0);
 
+  // mesmo trecho do período anterior (ex.: do dia 1 até hoje no mês passado), para a variação %
+  const iniAnt = {hoje: hoje0 - 864e5, semana: ini.semana - 7*864e5, mes: new Date(agora.getFullYear(), agora.getMonth()-1, 1).getTime(), ano: new Date(agora.getFullYear()-1, 0, 1).getTime()}[periodo];
+  const fimAnt = Math.min(iniAnt + (agora - ini[periodo]), ini[periodo]);
+  const noAnt = pagas.filter(o => o.pagaEm >= iniAnt && o.pagaEm < fimAnt);
+  const fatAnt = noAnt.reduce((s,o)=>s+totalOS(o),0), ticketAnt = noAnt.length ? fatAnt / noAnt.length : 0;
+  const varia = (a, b) => b > 0 ? (a - b) / b * 100 : null;
+  const contra = {hoje:'vs. ontem', semana:'vs. semana passada', mes:'vs. mês passado', ano:'vs. ano passado'}[periodo];
+  const abertas = db.ordens.filter(o => o.status !== 'paga');
+
   // últimos 14 dias
-  const dias = [...Array(14)].map((_,k) => { const d0 = hoje0 - (13-k)*864e5; return {d0, v: pagas.filter(o => o.pagaEm >= d0 && o.pagaEm < d0+864e5).reduce((s,o)=>s+totalOS(o),0)}; });
-  const max = Math.max(...dias.map(d=>d.v), 1);
+  const somaDia = d0 => pagas.filter(o => o.pagaEm >= d0 && o.pagaEm < d0+864e5).reduce((s,o)=>s+totalOS(o),0);
+  const dias = [...Array(14)].map((_,k) => { const d0 = hoje0 - (13-k)*864e5, dt = new Date(d0);
+    return {label: `${dt.getDate()}/${dt.getMonth()+1}`, title: dt.toLocaleDateString('pt-BR', {weekday:'short', day:'2-digit', month:'2-digit'}), v: somaDia(d0)}; });
 
   const agrupa = fn => { const m = {}; noPeriodo.forEach(o => fn(o, m)); return Object.entries(m).sort((a,b)=>b[1]-a[1]); };
-  const porServ = agrupa((o,m) => { const tot = o.itens.reduce((s,i)=>s+i.valor,0)||1; o.itens.forEach(i => m[i.servico] = (m[i.servico]||0) + i.valor * totalOS(o)/tot); }).slice(0,6);
-  const porMec = agrupa((o,m) => m[o.mecanico] = (m[o.mecanico]||0) + totalOS(o));
+  const porServ = agrupa((o,m) => { const tot = o.itens.reduce((s,i)=>s+i.valor,0)||1; o.itens.forEach(i => m[i.servico] = (m[i.servico]||0) + i.valor * totalOS(o)/tot); }).slice(0,5);
+  const qtdMec = {}; noPeriodo.forEach(o => qtdMec[o.mecanico] = (qtdMec[o.mecanico]||0) + 1);
+  const porMec = agrupa((o,m) => m[o.mecanico] = (m[o.mecanico]||0) + totalOS(o)).map(([k,v]) => [k, v, `${qtdMec[k]} OS`]);
   const porForma = agrupa((o,m) => m[o.forma] = (m[o.forma]||0) + totalOS(o));
-  const rank = arr => arr.length ? `<div class="rank">${arr.map(([k,v]) => `<div><span>${esc(k)}</span><b>${brl(v)}</b><div class="track"><i style="width:${v/arr[0][1]*100}%"></i></div></div>`).join('')}</div>` : '<div class="empty" style="padding:20px 0;text-align:left">Nenhum pagamento neste período.</div>';
   const nomes = {hoje:'Hoje', semana:'Esta semana', mes:'Este mês', ano:'Este ano'};
+
+  // pendências: prontas sem pagamento e ordens paradas há mais de 2 dias
+  const prontas = db.ordens.filter(o => o.status === 'concluida');
+  const paradas = db.ordens.filter(o => (o.status === 'aberta' || o.status === 'andamento') && Date.now() - o.criadaEm > 2*864e5);
+  const pend = [...prontas.map(o => ({o, red:true})), ...paradas.map(o => ({o}))].slice(0, 5);
+  const veic = o => { const c = cliente(o.clienteId); return `${esc(c.modelo||'')} — ${esc(c.placa||'')}`; };
+
+  // últimas ordens e atividade (aberturas e pagamentos)
+  const mov = o => o.pagaEm || o.criadaEm;
+  const ultimas = [...db.ordens].sort((a,b) => mov(b) - mov(a)).slice(0, 6);
+  const eventos = db.ordens.flatMap(o => [{t:o.criadaEm, o, tipo:'abriu'}, ...(o.pagaEm ? [{t:o.pagaEm + 1, o, tipo:'pagou'}] : [])]).sort((a,b) => b.t - a.t).slice(0, 6);
 
   M(`
   <div class="head"><div><h1>Faturamento</h1><div class="sub">Entram aqui só as ordens já pagas.</div></div>
@@ -564,25 +787,40 @@ function telaFaturamento(){
   <div class="seg" role="group" aria-label="Período">
     ${Object.keys(nomes).map(p => `<button aria-pressed="${periodo===p}" onclick="periodo='${p}';telaFaturamento()" data-testid="periodo-${p}"><span>${nomes[p]}</span><b data-testid="fat-${p}">${brl(soma(ini[p]))}</b></button>`).join('')}
   </div>
-  <div class="card resumo" style="margin-bottom:16px">
-    <div class="big"><span>Faturado · ${nomes[periodo].toLowerCase()}</span><b data-testid="fat-periodo">${brl(fatPer)}</b></div>
-    <dl>
-      <div><dt>Serviços pagos</dt><dd data-testid="qtd-periodo">${noPeriodo.length}</dd></div>
-      <div><dt>Ticket médio</dt><dd>${brl(ticket)}</dd></div>
-      <div><dt>A receber</dt><dd class="${aReceber ? 'alerta' : ''}" data-testid="a-receber">${brl(aReceber)}</dd></div>
-    </dl>
+  <div class="grid g4 mb">
+    ${stat({i:0, label:`Faturado · ${nomes[periodo].toLowerCase()}`, value: brl(fatPer), testid:'fat-periodo', icon:'money', cor:'c1', delta: varia(fatPer, fatAnt), hint: fatAnt > 0 ? contra : 'sem base para comparar'})}
+    ${stat({i:1, label:'Serviços pagos', value: noPeriodo.length, testid:'qtd-periodo', icon:'check', cor:'c2', delta: varia(noPeriodo.length, noAnt.length), hint: noAnt.length ? contra : 'ordens pagas no período'})}
+    ${stat({i:2, label:'Ticket médio', value: brl(ticket), icon:'receipt', cor:'c3', delta: varia(ticket, ticketAnt), hint: ticketAnt > 0 ? contra : 'valor médio por ordem'})}
+    ${stat({i:3, label:'A receber', value: brl(aReceber), testid:'a-receber', icon:'clock', cor: aReceber ? 'c1' : 'c3', hint: `${abertas.length} ordem(ns) em aberto`, onclick: `filtroOS='todas';ir('ordens')`})}
   </div>
-  <div class="card" style="margin-bottom:16px"><h2>Últimos 14 dias</h2>
-    ${dias.some(d=>d.v) ? '' : '<p class="sub" style="margin:-6px 0 4px">Quando uma ordem for paga, o valor aparece aqui no dia do pagamento.</p>'}
-    <div class="bars">${dias.map((d,k) => `<div style="--i:${k}" class="bar ${d.v?'':'zero'}" title="${dia(d.d0)}: ${brl(d.v)}">
-      <small>${d.v ? (d.v>=1000 ? (d.v/1000).toFixed(1).replace('.',',')+'k' : Math.round(d.v)) : ''}</small>
-      <i style="height:${d.v/max*100}%"></i><small>${new Date(d.d0).getDate()}/${new Date(d.d0).getMonth()+1}</small></div>`).join('')}</div>
+  <div class="grid g3 mb">
+    ${dc({cls:'span2', title:'Últimos 14 dias', desc: dias.some(d=>d.v) ? 'Faturado por dia. Passe o mouse numa barra para ver o valor.' : 'Quando uma ordem for paga, o valor aparece aqui no dia do pagamento.', body: grafBarras(dias)})}
+    ${dc({title:'Por forma de pagamento', desc: nomes[periodo], body: porForma.length ? rosca(porForma) : vazio('Nenhum pagamento neste período', '')})}
   </div>
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
-    <div class="card"><h2>Serviços que mais faturaram</h2>${rank(porServ)}</div>
-    <div class="card"><h2>Por mecânico</h2>${rank(porMec)}</div>
-    <div class="card"><h2>Por forma de pagamento</h2>${rank(porForma)}</div>
+  <div class="grid g3 mb">
+    ${dc({title:'Serviços que mais faturaram', desc: nomes[periodo], body: barras(porServ)})}
+    ${dc({title:'Por mecânico', desc: nomes[periodo], body: barras(porMec)})}
+    ${dc({title:'Pendências', desc:'Prontas sem pagamento e ordens paradas', eyebrow: pend.length ? `${prontas.length + paradas.length} alerta(s)` : '',
+      body: pend.length ? `<ul class="al">${pend.map(({o, red}) => `<li>
+        <span class="ic ${red ? 'red' : ''}">${ico(red ? 'alert' : 'clock')}</span>
+        <div><b>OS #${o.numero} · ${veic(o)}</b><div class="meta">${esc(cliente(o.clienteId).nome)} · ${red ? 'pronta, aguardando pagamento' : `parada há ${Math.floor((Date.now() - o.criadaEm)/864e5)} dias`}</div></div>
+        <div class="fim">${brl(totalOS(o))}${red ? `<button class="btn red sm" onclick="abrirPagamento('${o.id}')">Receber</button>` : `<span class="tag t-${o.status}">${STATUS[o.status]}</span>`}</div>
+      </li>`).join('')}</ul>` : vazio('Nenhuma pendência', 'Tudo pago ou em dia.')})}
+  </div>
+  <div class="grid g3">
+    ${dc({cls:'span2', title:'Últimas ordens', desc:'Movimentação mais recente, de todos os status', flush:true,
+      footer: `<button class="link" onclick="filtroOS='todas';ir('ordens')">Ver todas as ordens →</button>`,
+      body: `<table><thead><tr><th>Nº</th><th>Cliente / Veículo</th><th>Mecânico</th><th>Status</th><th class="num">Total</th><th class="num">Quando</th></tr></thead><tbody>
+      ${ultimas.length ? ultimas.map(o => `<tr><td><b>#${o.numero}</b></td><td><b>${esc(cliente(o.clienteId).nome)}</b><div class="sub">${veic(o)}</div></td><td>${esc(o.mecanico)}</td>
+        <td><span class="tag t-${o.status}">${STATUS[o.status]}</span></td><td class="num"><b>${brl(totalOS(o))}</b></td><td class="num sub" style="white-space:nowrap">${quando(o.pagaEm || o.criadaEm)}</td></tr>`).join('')
+        : `<tr><td colspan="6" class="empty"><b>Nenhuma ordem ainda</b>As ordens lançadas aparecem aqui.</td></tr>`}</tbody></table>`})}
+    ${dc({title:'Atividade recente', desc:'Aberturas e pagamentos',
+      body: eventos.length ? `<ol class="tl">${eventos.map(({t, o, tipo}) => `<li>
+        <span class="ic ${tipo === 'pagou' ? 'dark' : ''}">${ico(tipo === 'pagou' ? 'money' : 'doc')}</span>
+        <p>${tipo === 'pagou' ? `<b>OS #${o.numero}</b> paga via ${esc(o.forma)} · ${brl(totalOS(o))}` : `<b>OS #${o.numero}</b> aberta · ${veic(o)} <span class="sub">(${esc(o.mecanico)})</span>`}<small>${quando(t)}</small></p>
+      </li>`).join('')}</ol>` : vazio('Nada por aqui ainda', 'Aberturas e pagamentos aparecem aqui.')})}
   </div>`);
+  ligarRosca();
   if (telaAnterior !== 'faturamento' || animarFat) document.getElementById('main').classList.add('entra');
   animarFat = false;
 }
@@ -593,8 +831,8 @@ function carregarExemplo(){
     ['José Ribamar','Hilux SRV','NXT8E12'],['Raimunda Costa','HB20 Comfort','QWE3F67'],['Pedro Henrique','Uno Way','MAR5G01'],['Luciana Sousa','Palio Fire','CAX1H33']];
   nomes.forEach(([nome, modelo, placa], k) => db.clientes.push({id: uid(), nome, modelo, placa, ano: 2010+k, telefone: `(99) 9${8100+k*37}-${1200+k*311}`, cpf:'', criadoEm: Date.now()}));
   const formas = ['Pix','Pix','Dinheiro','Cartão de débito','Cartão de crédito'];
-  for (let k = 0; k < 40; k++) {
-    const diasAtras = Math.floor(Math.random()*30), t = Date.now() - diasAtras*864e5 - Math.random()*3e7;
+  for (let k = 0; k < 75; k++) {
+    const diasAtras = Math.floor(Math.random()*60), t = Date.now() - diasAtras*864e5 - Math.random()*3e7;
     const n = 1 + Math.floor(Math.random()*2);
     const itens = [...Array(n)].map(() => { const s = db.servicos[Math.floor(Math.random()*db.servicos.length)]; return {servico: s.nome, valor: s.preco}; });
     const status = k < 5 ? ['aberta','andamento','andamento','concluida','aberta'][k] : 'paga';
