@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%2315191e%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Arial%27 font-weight=%27900%27 font-style=%27italic%27 font-size=%2717%27 fill=%27%23d42a2f%27 text-anchor=%27middle%27%3EJ%3C/text%3E%3C/svg%3E">
+<title>Junior Auto Centro — Sistema</title>
+<meta name="claude:search" content="Sistema de oficina mecânica para venda de mão de obra: cadastro de clientes e veículos, ordens de serviço, quadro do mecânico em colunas e painel de faturamento do dono. Visual escuro com vermelho, menu lateral, cartões de números e gráfico de barras. Também chamado de sistema de OS, gestão de oficina ou painel de auto centro.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Base: Refero "Brex" — white concrete + um único acento (vermelho da fachada) */
+  :root{
+    --accent:#d42a2f; --accent-d:#b3201f;
+    --abyss:#0b0d10; --carbon:#15191e; --carbon2:#20252c;
+    --ink:#0b0d10; --graphite:#60646c; --pewter:#6f737b; --steel:#8b8d98; --mist:#dcdde3; --mist2:#b9bbc6;
+    --fog:#f3f3f7; --paper:#fff;
+    --r:12px; --r-sm:6px;
+    /* Escala tipográfica fixa (Impeccable/Operate: razão ~1.2) */
+    --t-xs:12px; --t-sm:13px; --t-md:15px; --t-lg:18px; --t-xl:22px; --t-2xl:26px;
+    /* Curvas (Emil Kowalski) */
+    --ease-out:cubic-bezier(.23,1,.32,1); --ease-in-out:cubic-bezier(.77,0,.175,1);
+  }
+  ::selection{background:#d42a2f26;color:var(--ink)}
+  html{scrollbar-color:var(--mist2) transparent;caret-color:var(--accent)}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
+  h1,h2,h3{text-wrap:balance}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:var(--fog);color:var(--ink);font-size:var(--t-md);line-height:1.5;letter-spacing:-.01em;font-feature-settings:"calt" 0,"liga" 0;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit;letter-spacing:inherit}
+  .hidden{display:none!important}
+  svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  /* LOGIN */
+  #login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--paper)}
+  .login-side{background:var(--carbon);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between}
+  .login-side p{color:var(--steel);max-width:34ch;font-size:15px}
+  .login-side h2{font-size:40px;line-height:1.1;letter-spacing:-.03em;font-weight:600;max-width:14ch;margin-bottom:16px}
+  .login-main{display:grid;place-items:center;padding:32px}
+  .login-box{width:min(380px,100%);display:grid;gap:12px}
+  .login-box h1{font-size:24px;letter-spacing:-.02em;margin-bottom:4px}
+  .login-box > p{color:var(--graphite);margin-bottom:12px}
+  .brand{font-weight:800;font-size:26px;letter-spacing:-.02em;font-style:italic;line-height:1}
+  .brand small{display:block;font-size:11px;letter-spacing:.32em;color:var(--accent);font-style:normal;font-weight:700;margin-top:6px}
+  .role-btn{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--mist);border-radius:var(--r);background:var(--paper);cursor:pointer;text-align:left;transition:border-color 150ms ease,transform 160ms var(--ease-out)}
+  @media (hover:hover) and (pointer:fine){.role-btn:hover{border-color:var(--ink)}}
+  .role-btn .ic{width:40px;height:40px;border-radius:10px;background:var(--fog);color:var(--ink);display:grid;place-items:center;flex:none}
+  .role-btn b{display:block;font-weight:600}
+  .role-btn span{font-size:13px;color:var(--pewter)}
+  @media(max-width:760px){#login{grid-template-columns:1fr}.login-side{padding:28px}.login-side h2{font-size:28px}}
+
+  /* APP */
+  #app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+  aside{background:var(--carbon);color:#b9bbc6;display:flex;flex-direction:column}
+  aside .brand{color:#fff;font-size:20px;padding:24px 20px 20px}
+  aside .brand small{font-size:9px}
+  nav{display:grid;gap:2px;padding:8px 10px;flex:1;align-content:start}
+  nav button{background:none;border:0;color:inherit;text-align:left;padding:9px 12px;border-radius:8px;cursor:pointer;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:500;transition:background-color 120ms ease,color 120ms ease,transform 160ms var(--ease-out)}
+  nav button:hover{background:var(--carbon2);color:#fff}
+  nav button.on{background:var(--carbon2);color:#fff}
+  nav button.on svg{color:var(--accent)}
+  .who{padding:16px 20px;border-top:1px solid var(--carbon2);font-size:12px;color:var(--steel)}
+  .who b{color:#fff;display:block;font-size:14px;font-weight:500}
+  .who button{margin-top:10px;background:none;color:#fff;border:1px solid #3a4049;padding:6px 10px;border-radius:var(--r-sm);cursor:pointer;font-size:12px}
+  main{padding:32px 40px 56px;min-width:0;max-width:1280px}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+  h1{font-size:var(--t-2xl);letter-spacing:-.025em;font-weight:600;line-height:1.15}
+  h2{font-size:var(--t-md);font-weight:600;margin-bottom:16px;letter-spacing:-.01em}
+  .sub{color:var(--pewter);font-size:var(--t-sm);margin-top:4px}
+
+  .btn{border:1px solid var(--ink);border-radius:var(--r);padding:9px 16px;cursor:pointer;font-weight:600;font-size:14px;background:var(--ink);color:#fff;transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease}
+  .btn:active,.role-btn:active,nav button:active,.seg button:active{transform:scale(.97)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .btn.red{background:var(--accent);border-color:var(--accent)}
+  .btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--mist)}
+  @media (hover:hover) and (pointer:fine){.btn.red:hover{background:var(--accent-d);border-color:var(--accent-d)} .btn.ghost:hover{border-color:var(--ink)} .btn:not(.red):not(.ghost):hover{background:#262b33}}
+  .btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+  .card{background:var(--paper);border:1px solid var(--mist);border-radius:var(--r);padding:24px;overflow-x:auto;min-width:0}
+  .grid{display:grid;gap:16px}
+  .grid>*{min-width:0}
+  .g2{grid-template-columns:1fr 1fr} .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  @media(max-width:1000px){.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+  @media(max-width:720px){
+    #app{grid-template-columns:1fr}
+    aside{display:grid;grid-template-columns:1fr auto;align-items:center;position:sticky;top:0;z-index:5}
+    aside .brand{font-size:17px;padding:14px 16px 10px}
+    .who{border:0;padding:10px 16px 6px;text-align:right;grid-row:1;grid-column:2}
+    .bars{gap:4px}.bar small:first-child{display:none}.who>span,.who b{display:none}.who button{margin:0}
+    nav{grid-column:1/-1;display:flex;overflow-x:auto;scrollbar-width:none;padding:4px 10px 10px;gap:4px}
+    nav button{flex:none;white-space:nowrap;padding:8px 12px}
+    main{padding:20px 16px 40px}
+  }
+
+  form .row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:14px}
+  label{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--graphite)}
+  input,select,textarea{border:1px solid var(--mist);border-radius:10px;padding:9px 12px;background:var(--paper);width:100%;color:var(--ink);font-size:15px}
+  input::placeholder,textarea::placeholder{color:var(--steel)}
+  input,select,textarea{transition:border-color 150ms ease,box-shadow 150ms ease}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px #0b0d1014}
+  input:user-invalid{border-color:var(--accent)}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:12px;font-weight:500;color:var(--pewter);padding:0 12px 10px;border-bottom:1px solid var(--mist)}
+  td{padding:12px;border-bottom:1px solid var(--fog);vertical-align:middle}
+  tbody tr:hover td{background:#fafafb}
+  tr:last-child td{border-bottom:0}
+  td b{font-weight:600}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .empty{color:var(--pewter);text-align:center;padding:36px 16px}
+  .empty b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
+  .search{max-width:300px}
+
+  .tag{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:var(--r-sm);font-size:12px;font-weight:500;background:var(--fog);color:var(--graphite);white-space:nowrap}
+  .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mist2)}
+  .t-andamento::before{background:var(--ink)}
+  .t-concluida{color:var(--accent);background:#fdf0f0} .t-concluida::before{background:var(--accent)}
+  .t-paga{color:var(--ink)} .t-paga::before{background:var(--ink);box-shadow:0 0 0 2px var(--mist)}
+
+  /* Faixa de períodos: o seletor é o próprio dado */
+  .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--paper);border:1px solid var(--mist);border-radius:var(--r);padding:4px;gap:4px;margin-bottom:16px}
+  .seg button{background:none;border:0;border-radius:9px;padding:10px 14px;text-align:left;cursor:pointer;color:var(--graphite);transition:background-color 150ms ease,color 150ms ease,transform 160ms var(--ease-out)}
+  .seg button span{display:block;font-size:var(--t-sm);font-weight:500}
+  .seg button b{display:block;font-size:var(--t-lg);font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:2px}
+  .seg button[aria-pressed=true]{background:var(--carbon);color:var(--steel)}
+  .seg button[aria-pressed=true] b{color:#fff}
+  @media (hover:hover) and (pointer:fine){.seg button[aria-pressed=false]:hover{background:var(--fog)}}
+  @media(max-width:720px){.seg{grid-template-columns:1fr 1fr}}
+  .resumo{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 40px;padding:24px}
+  .resumo .big span{font-size:var(--t-sm);color:var(--pewter);font-weight:500}
+  .resumo .big b{display:block;font-size:40px;line-height:1.05;font-weight:600;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin-top:6px}
+  .resumo dl{display:flex;flex-wrap:wrap;gap:12px 32px;padding-left:32px;border-left:1px solid var(--mist)}
+  .resumo dt{font-size:var(--t-sm);color:var(--pewter)}
+  .resumo dd{font-size:var(--t-lg);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .resumo dd.alerta{color:var(--accent)}
+  @media(max-width:720px){.resumo dl{padding-left:0;border-left:0}}
+  .stats{display:flex;gap:20px;flex-wrap:wrap;color:var(--pewter);font-size:var(--t-sm);margin-top:6px}
+  .stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+
+  .board{display:grid;gap:16px;overflow-x:auto}
+  .col{background:transparent;border-top:2px solid var(--ink);padding:12px 0;min-height:200px}
+  .col h3{font-size:13px;font-weight:600;margin:0 2px 12px;display:flex;justify-content:space-between}
+  .col h3 span{color:var(--pewter);font-weight:500}
+  .os{background:var(--paper);border:1px solid var(--mist);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}
+  .os .n{font-size:12px;color:var(--pewter);font-weight:500;font-variant-numeric:tabular-nums}
+  .os b{display:block;margin:4px 0 2px;font-weight:600}
+  .os .meta{font-size:13px;color:var(--graphite)}
+  .os .val{font-weight:600;margin:8px 0 0;font-variant-numeric:tabular-nums}
+  .os .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+
+  .bars{display:flex;align-items:flex-end;gap:8px;height:190px;padding-top:12px}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
+  .bar i{display:block;width:100%;background:var(--ink);border-radius:4px 4px 0 0;min-height:2px;transform-origin:bottom}
+  .entra .bar i{animation:cresce 600ms var(--ease-out) both;animation-delay:calc(var(--i) * 28ms)}
+  .entra .bar small:first-child{animation:aparece 300ms ease both;animation-delay:calc(300ms + var(--i) * 28ms)}
+  @keyframes cresce{from{transform:scaleY(0)}}
+  @keyframes aparece{from{opacity:0}}
+  .bar:last-child i{background:var(--accent)}
+  .bar.zero i{background:var(--mist)}
+  .bar small{font-size:11px;color:var(--pewter);font-variant-numeric:tabular-nums}
+  .rank{display:grid;gap:14px}
+  .rank div{display:grid;grid-template-columns:1fr auto;gap:6px;font-size:14px}
+  .rank b{font-weight:600;font-variant-numeric:tabular-nums}
+  .rank .track{grid-column:1/-1;height:4px;background:var(--fog);border-radius:2px;overflow:hidden}
+  .rank .track i{display:block;height:100%;background:var(--ink);transform-origin:left}
+  .entra .rank .track i{animation:largura 700ms var(--ease-out) both;animation-delay:200ms}
+  @keyframes largura{from{transform:scaleX(0)}}
+
+  dialog{border:1px solid var(--mist);border-radius:16px;padding:0;width:min(620px,94vw);box-shadow:0 24px 64px #0b0d1033;margin:auto;
+    opacity:0;transform:scale(.96);transition:opacity 150ms ease,transform 150ms var(--ease-out),overlay 150ms allow-discrete,display 150ms allow-discrete}
+  dialog[open]{opacity:1;transform:none;transition-duration:220ms}
+  @starting-style{dialog[open]{opacity:0;transform:scale(.96)}}
+  dialog::backdrop{background:#0b0d1000;transition:background-color 150ms ease,overlay 150ms allow-discrete,display 150ms allow-discrete}
+  dialog[open]::backdrop{background:#0b0d1066}
+  @starting-style{dialog[open]::backdrop{background:#0b0d1000}}
+  .dlg-h{padding:20px 24px 0;display:flex;justify-content:space-between;align-items:center}
+  .dlg-h b{font-size:18px;font-weight:600;letter-spacing:-.02em}
+  .dlg-h button{background:none;border:0;color:var(--steel);font-size:24px;cursor:pointer;line-height:1}
+  .dlg-b{padding:18px 24px 24px}
+  .item-row{display:grid;grid-template-columns:1fr 130px 38px;gap:8px;margin-bottom:8px}
+  .x{background:var(--paper);color:var(--graphite);border:1px solid var(--mist);border-radius:10px;cursor:pointer;font-size:18px}
+  .x:hover{border-color:var(--accent);color:var(--accent)}
+  .total{display:flex;justify-content:space-between;font-size:18px;font-weight:600;padding:16px 0;border-top:1px solid var(--mist);margin-top:12px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--carbon);color:#fff;padding:12px 16px;border-radius:var(--r);font-size:14px;box-shadow:0 12px 32px #0b0d1033;z-index:9;
+    transition:transform 400ms ease,opacity 400ms ease}
+  @starting-style{.toast{transform:translateY(calc(100% + 24px));opacity:0}}
+  .toast.sai{transform:translateY(8px);opacity:0;transition-duration:180ms}
+  /* Cartão que muda de coluna no quadro desliza até o novo lugar (View Transitions) */
+  ::view-transition-group(*){animation-duration:320ms;animation-timing-function:var(--ease-in-out)}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-property:opacity,background-color,border-color,color!important}
+    ::view-transition-group(*){animation-duration:1ms!important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="login">
+  <div class="login-side">
+    <div class="brand">JUNIOR<small>AUTO CENTRO</small></div>
+    <div><h2>Ordens de serviço e caixa da oficina.</h2><p>Cliente, carro, mão de obra, mecânico e pagamento registrados em cada ordem.</p></div>
+    <p style="font-size:13px">Sistema interno</p>
+  </div>
+  <div class="login-main">
+    <div class="login-box">
+      <h1>Entrar</h1>
+      <p>Escolha o seu perfil.</p>
+      <button class="role-btn" data-testid="entrar-gerente" onclick="entrar('gerente')">
+        <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></div><div><b>Gerente / Mecânico</b><span>Clientes, ordens de serviço e quadro da oficina</span></div>
+      </button>
+      <button class="role-btn" data-testid="entrar-dono" onclick="entrar('dono')">
+        <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><div><b>Dono</b><span>Faturamento e visão geral da oficina</span></div>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <aside>
+    <div class="brand">JUNIOR<small>AUTO CENTRO</small></div>
+    <nav id="nav"></nav>
+    <div class="who"><span>Perfil</span><b id="who-role"></b><button onclick="sair()" data-testid="sair">Trocar perfil</button></div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<!-- Dialog: Ordem de serviço -->
+<dialog id="dlg-os">
+  <div class="dlg-h"><b id="os-title">Nova ordem de serviço</b><button onclick="fecharOS()" aria-label="Fechar">×</button></div>
+  <form class="dlg-b" id="form-os" onsubmit="salvarOS(event)">
+    <div class="row">
+      <label>Cliente<select name="clienteId" required data-testid="os-cliente"></select></label>
+      <label>Mecânico responsável<select name="mecanico" required data-testid="os-mecanico"></select></label>
+    </div>
+    <label style="margin-bottom:12px">Problema relatado / observações<textarea name="obs" rows="2" data-testid="os-obs"></textarea></label>
+    <h2 style="margin-top:6px">Mão de obra</h2>
+    <div id="os-itens"></div>
+    <button type="button" class="btn ghost sm" onclick="addItem()" data-testid="os-add-item">+ Adicionar serviço</button>
+    <div class="row" style="margin-top:12px">
+      <label>Desconto (R$)<input name="desconto" type="number" min="0" step="0.01" value="0" oninput="calcTotal()" data-testid="os-desconto"></label>
+    </div>
+    <div class="total"><span>Total</span><span id="os-total" data-testid="os-total">R$ 0,00</span></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn ghost" onclick="fecharOS()">Cancelar</button>
+      <button class="btn red" data-testid="os-salvar">Salvar ordem</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Dialog: Pagamento -->
+<dialog id="dlg-pg">
+  <div class="dlg-h"><b>Receber pagamento</b><button onclick="document.getElementById('dlg-pg').close()" aria-label="Fechar">×</button></div>
+  <form class="dlg-b" onsubmit="confirmarPagamento(event)">
+    <p id="pg-info" style="margin-bottom:14px"></p>
+    <label>Forma de pagamento
+      <select name="forma" data-testid="pg-forma">
+        <option>Pix</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option>
+      </select>
+    </label>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+      <button class="btn red" data-testid="pg-confirmar">Confirmar pagamento</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* ================= DADOS ================= */
+const KEY = 'junior-auto-centro-v1';
+const padrao = () => ({
+  clientes: [],
+  ordens: [],
+  seq: 1,
+  mecanicos: ['Junior', 'Carlos', 'Marcos'],
+  servicos: [
+    {nome:'Troca de óleo', preco:60}, {nome:'Alinhamento', preco:70}, {nome:'Balanceamento', preco:50},
+    {nome:'Revisão de freios', preco:150}, {nome:'Troca de pastilhas', preco:90}, {nome:'Diagnóstico com scanner', preco:80},
+    {nome:'Suspensão (par de amortecedores)', preco:200}, {nome:'Troca de embreagem', preco:450}, {nome:'Limpeza de bicos', preco:120}
+  ]
+});
+let db;
+try { db = JSON.parse(localStorage.getItem(KEY)) || padrao(); } catch { db = padrao(); }
+function salvar(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} }
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+const brl = v => (v||0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dia = d => new Date(d).toLocaleDateString('pt-BR');
+const totalOS = o => Math.max(0, o.itens.reduce((s,i) => s + Number(i.valor||0), 0) - Number(o.desconto||0));
+const cliente = id => db.clientes.find(c => c.id === id) || {nome:'(cliente removido)'};
+const STATUS = {aberta:'Aberta', andamento:'Em andamento', concluida:'Concluída', paga:'Paga'};
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t=document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); t.textContent=msg; document.body.append(t);
+  setTimeout(()=>{ t.classList.add('sai'); setTimeout(()=>t.remove(), 200); }, 2400);
+}
+
+/* ================= PERFIS / NAVEGAÇÃO ================= */
+const MENUS = {
+  gerente: [['clientes','users','Clientes'], ['ordens','doc','Ordens de serviço'], ['quadro','board','Quadro da oficina'], ['servicos','tag','Tabela de mão de obra']],
+  dono:    [['faturamento','chart','Faturamento'], ['clientes','users','Clientes'], ['ordens','doc','Ordens de serviço'], ['servicos','tag','Tabela de mão de obra']]
+};
+const ICONES = {"wrench": "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5\"/>", "doc": "<path d=\"M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h6\"/>", "board": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M9 4v16M15 4v16\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"1.2\"/>"};
+let perfil = null, tela = null, telaAnterior = null;
+function entrar(p){
+  perfil = p;
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('who-role').textContent = p === 'dono' ? 'Dono' : 'Gerente / Mecânico';
+  ir(MENUS[p][0][0]);
+}
+function sair(){ perfil = null; document.getElementById('app').classList.add('hidden'); document.getElementById('login').classList.remove('hidden'); }
+function ir(t){
+  telaAnterior = tela; tela = t;
+  document.getElementById('nav').innerHTML = MENUS[perfil].map(([id, ico, txt]) =>
+    `<button class="${id===t?'on':''}" data-testid="menu-${id}" onclick="ir('${id}')"><svg class="i" viewBox="0 0 24 24">${ICONES[ico]}</svg>${txt}</button>`).join('');
+  ({clientes:telaClientes, ordens:telaOrdens, quadro:telaQuadro, servicos:telaServicos, faturamento:telaFaturamento})[t]();
+}
+const M = html => { const m = document.getElementById('main'); m.classList.remove('entra'); m.innerHTML = html; };
+
+/* ================= CLIENTES ================= */
+let editCli = null;
+function telaClientes(){
+  const c = editCli ? db.clientes.find(x => x.id === editCli) : {};
+  M(`
+  <div class="head"><div><h1>Clientes</h1><div class="sub">${db.clientes.length} cadastrado(s)</div></div></div>
+  <div class="grid">
+    <div class="card">
+      <h2>${editCli ? 'Editar cliente' : 'Novo cliente'}</h2>
+      <form id="form-cli" onsubmit="salvarCliente(event)">
+        <div class="row">
+          <label>Nome completo<input name="nome" required value="${esc(c.nome)}" data-testid="cli-nome"></label>
+          <label>Telefone / WhatsApp<input name="telefone" required value="${esc(c.telefone)}" placeholder="(99) 99999-9999" oninput="mascTel(this)" data-testid="cli-telefone"></label>
+          <label>CPF (opcional)<input name="cpf" value="${esc(c.cpf)}" placeholder="000.000.000-00" oninput="mascCpf(this)" data-testid="cli-cpf"></label>
+        </div>
+        <div class="row">
+          <label>Veículo (modelo)<input name="modelo" required value="${esc(c.modelo)}" placeholder="Ex.: Gol 1.0" data-testid="cli-modelo"></label>
+          <label>Placa<input name="placa" required value="${esc(c.placa)}" placeholder="ABC1D23" maxlength="8" oninput="this.value=this.value.toUpperCase()" data-testid="cli-placa"></label>
+          <label>Ano<input name="ano" type="number" min="1950" max="2030" value="${esc(c.ano)}" data-testid="cli-ano"></label>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn red" data-testid="cli-salvar">${editCli ? 'Salvar alterações' : 'Cadastrar cliente'}</button>
+          ${editCli ? '<button type="button" class="btn ghost" onclick="editCli=null;telaClientes()">Cancelar</button>' : ''}
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="head" style="margin-bottom:10px"><h2 style="margin:0">Lista de clientes</h2>
+        <input class="search" placeholder="Buscar por nome, telefone ou placa…" oninput="filtrarCli(this.value)" data-testid="cli-busca"></div>
+      <table><thead><tr><th>Nome</th><th>Telefone</th><th>Veículo</th><th>Placa</th><th class="num">Serviços</th><th></th></tr></thead>
+      <tbody id="lista-cli" data-testid="lista-clientes"></tbody></table>
+    </div>
+  </div>`);
+  filtrarCli('');
+}
+function filtrarCli(q){
+  q = q.toLowerCase();
+  const rows = db.clientes.filter(c => [c.nome, c.telefone, c.placa].join(' ').toLowerCase().includes(q));
+  document.getElementById('lista-cli').innerHTML = rows.length ? rows.map(c => `
+    <tr><td><b>${esc(c.nome)}</b></td><td>${esc(c.telefone)}</td><td>${esc(c.modelo)} ${c.ano?'· '+esc(c.ano):''}</td>
+    <td><b>${esc(c.placa)}</b></td><td class="num">${db.ordens.filter(o=>o.clienteId===c.id).length}</td>
+    <td class="num" style="white-space:nowrap">
+      <button class="btn ghost sm" onclick="novaOS('${c.id}')">+ OS</button>
+      <button class="btn ghost sm" onclick="editCli='${c.id}';telaClientes()">Editar</button>
+    </td></tr>`).join('') : (db.clientes.length ? `<tr><td colspan="6" class="empty"><b>Nenhum cliente encontrado</b>Confira o nome, o telefone ou a placa digitados.</td></tr>` : `<tr><td colspan="6" class="empty"><b>Nenhum cliente cadastrado</b>Preencha o formulário acima. Depois é só clicar em “+ OS” na linha do cliente.</td></tr>`);
+}
+function salvarCliente(e){
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  f.nome = f.nome.trim(); f.placa = f.placa.trim().toUpperCase();
+  const dup = db.clientes.find(c => c.placa === f.placa && c.id !== editCli);
+  if (dup) return toast(`Placa ${f.placa} já cadastrada para ${dup.nome}`);
+  if (editCli) Object.assign(db.clientes.find(c => c.id === editCli), f);
+  else db.clientes.unshift({id: uid(), criadoEm: Date.now(), ...f});
+  toast(editCli ? 'Cliente atualizado' : 'Cliente cadastrado');
+  editCli = null; salvar(); telaClientes();
+}
+function mascTel(i){ let v=i.value.replace(/\D/g,'').slice(0,11); i.value = v.length>6 ? `(${v.slice(0,2)}) ${v.slice(2,v.length-4)}-${v.slice(-4)}` : v.length>2 ? `(${v.slice(0,2)}) ${v.slice(2)}` : v; }
+function mascCpf(i){ let v=i.value.replace(/\D/g,'').slice(0,11); i.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'); }
+
+/* ================= ORDENS DE SERVIÇO ================= */
+let filtroOS = 'todas';
+function telaOrdens(){
+  const lista = db.ordens.filter(o => filtroOS === 'todas' || o.status === filtroOS);
+  M(`
+  <div class="head"><div><h1>Ordens de serviço</h1><div class="sub">Venda de mão de obra</div></div>
+    <button class="btn red" onclick="novaOS()" data-testid="nova-os">+ Nova ordem</button></div>
+  <div class="card">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      ${['todas','aberta','andamento','concluida','paga'].map(s => `<button class="btn sm ${filtroOS===s?'':'ghost'}" onclick="filtroOS='${s}';telaOrdens()">${s==='todas'?'Todas':STATUS[s]}</button>`).join('')}
+    </div>
+    <table><thead><tr><th>Nº</th><th>Data</th><th>Cliente / Veículo</th><th>Serviços</th><th>Mecânico</th><th>Status</th><th class="num">Total</th><th></th></tr></thead>
+    <tbody data-testid="lista-ordens">${lista.length ? lista.map(o => { const c = cliente(o.clienteId); return `
+      <tr><td><b>#${o.numero}</b></td><td>${dia(o.criadaEm)}</td>
+      <td><b>${esc(c.nome)}</b><div class="sub">${esc(c.modelo||'')} · ${esc(c.placa||'')}</div></td>
+      <td>${o.itens.map(i=>esc(i.servico)).join(', ')}</td><td>${esc(o.mecanico)}</td>
+      <td><span class="tag t-${o.status}">${STATUS[o.status]}</span></td>
+      <td class="num"><b>${brl(totalOS(o))}</b></td>
+      <td class="num" style="white-space:nowrap">${acoesOS(o)}</td></tr>`}).join('')
+      : `<tr><td colspan="8" class="empty"><b>${filtroOS==='todas' ? 'Nenhuma ordem de serviço ainda' : 'Nenhuma ordem com esse status'}</b>${filtroOS==='todas' ? 'Clique em “+ Nova ordem” para lançar a primeira mão de obra.' : 'Escolha outro filtro acima.'}</td></tr>`}</tbody></table>
+  </div>`);
+}
+function acoesOS(o){
+  const b = [];
+  if (o.status === 'aberta') b.push(`<button class="btn sm" onclick="mudar('${o.id}','andamento')">Iniciar</button>`);
+  if (o.status === 'andamento') b.push(`<button class="btn sm" onclick="mudar('${o.id}','concluida')" data-testid="concluir-${o.numero}">Concluir</button>`);
+  if (o.status === 'concluida') b.push(`<button class="btn sm red" onclick="abrirPagamento('${o.id}')" data-testid="receber-${o.numero}">Receber</button>`);
+  if (o.status !== 'paga') b.push(`<button class="btn ghost sm" onclick="editarOS('${o.id}')">Editar</button>`);
+  else b.push(`<span class="sub">${esc(o.forma)} · ${dia(o.pagaEm)}</span>`);
+  return b.join(' ');
+}
+function mudar(id, st){
+  const o = db.ordens.find(x => x.id === id); o.status = st; salvar();
+  const redesenha = () => ir(tela);
+  if (tela === 'quadro' && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(redesenha);
+  else redesenha();
+  toast(`OS #${o.numero}: ${STATUS[st]}`);
+}
+let osPg = null;
+function abrirPagamento(id){
+  osPg = db.ordens.find(x => x.id === id);
+  document.getElementById('pg-info').innerHTML = `OS <b>#${osPg.numero}</b> — ${esc(cliente(osPg.clienteId).nome)}<br>Valor: <b>${brl(totalOS(osPg))}</b>`;
+  document.getElementById('dlg-pg').showModal();
+}
+function confirmarPagamento(e){
+  e.preventDefault();
+  osPg.status = 'paga'; osPg.forma = new FormData(e.target).get('forma'); osPg.pagaEm = Date.now();
+  salvar(); document.getElementById('dlg-pg').close(); toast(`Pagamento da OS #${osPg.numero} registrado`); ir(tela);
+}
+
+/* Formulário da OS */
+let editOS = null;
+function novaOS(clienteId){
+  if (!db.clientes.length) { toast('Cadastre um cliente primeiro'); return ir('clientes'); }
+  editOS = null; abrirFormOS({clienteId, itens:[{servico:'', valor:''}], desconto:0});
+}
+function editarOS(id){ editOS = id; abrirFormOS(db.ordens.find(o => o.id === id)); }
+function abrirFormOS(o){
+  const f = document.getElementById('form-os');
+  document.getElementById('os-title').textContent = editOS ? `Editar OS #${o.numero}` : 'Nova ordem de serviço';
+  f.clienteId.innerHTML = `<option value="">Selecione…</option>` + db.clientes.map(c => `<option value="${c.id}">${esc(c.nome)} — ${esc(c.placa)}</option>`).join('');
+  f.mecanico.innerHTML = db.mecanicos.map(m => `<option>${esc(m)}</option>`).join('');
+  f.clienteId.value = o.clienteId || ''; if (o.mecanico) f.mecanico.value = o.mecanico;
+  f.obs.value = o.obs || ''; f.desconto.value = o.desconto || 0;
+  document.getElementById('os-itens').innerHTML = '';
+  o.itens.forEach(i => addItem(i));
+  calcTotal();
+  document.getElementById('dlg-os').showModal();
+}
+function addItem(i = {servico:'', valor:''}){
+  const d = document.createElement('div'); d.className = 'item-row';
+  d.innerHTML = `<input list="lista-servicos" placeholder="Serviço" required value="${esc(i.servico)}" class="it-s" data-testid="item-servico">
+    <input type="number" min="0" step="0.01" placeholder="Valor R$" required value="${esc(i.valor)}" class="it-v" data-testid="item-valor">
+    <button type="button" class="x" title="Remover">×</button>`;
+  const s = d.querySelector('.it-s'), v = d.querySelector('.it-v');
+  // ao escolher um serviço da tabela, já sugere o preço (só se o valor ainda estiver vazio)
+  s.addEventListener('input', () => { const sv = db.servicos.find(x => x.nome === s.value); if (sv && !v.value) { v.value = sv.preco; calcTotal(); } });
+  v.addEventListener('input', calcTotal);
+  d.querySelector('.x').onclick = () => { if (document.querySelectorAll('#os-itens .item-row').length > 1) { d.remove(); calcTotal(); } };
+  document.getElementById('os-itens').append(d);
+}
+function lerItens(){ return [...document.querySelectorAll('#os-itens .item-row')].map(r => ({servico: r.querySelector('.it-s').value.trim(), valor: Number(r.querySelector('.it-v').value || 0)})); }
+function calcTotal(){
+  const f = document.getElementById('form-os');
+  document.getElementById('os-total').textContent = brl(totalOS({itens: lerItens(), desconto: f.desconto.value}));
+}
+function salvarOS(e){
+  e.preventDefault();
+  const f = e.target;
+  const dados = {clienteId: f.clienteId.value, mecanico: f.mecanico.value, obs: f.obs.value, desconto: Number(f.desconto.value||0), itens: lerItens()};
+  if (editOS) Object.assign(db.ordens.find(o => o.id === editOS), dados);
+  else db.ordens.unshift({id: uid(), numero: db.seq++, status: 'aberta', criadaEm: Date.now(), ...dados});
+  salvar(); fecharOS(); toast(editOS ? 'Ordem atualizada' : 'Ordem de serviço criada'); ir(tela === 'clientes' ? 'ordens' : tela);
+}
+function fecharOS(){ document.getElementById('dlg-os').close(); }
+
+/* ================= QUADRO DO MECÂNICO ================= */
+let filtroMec = 'todos';
+function telaQuadro(){
+  const os = db.ordens.filter(o => o.status !== 'paga' && (filtroMec === 'todos' || o.mecanico === filtroMec));
+  const col = st => { const l = os.filter(o => o.status === st); return `
+    <div class="col" data-testid="col-${st}"><h3>${STATUS[st]} <span>${l.length}</span></h3>
+    ${l.map(o => { const c = cliente(o.clienteId); return `
+      <div class="os" style="view-transition-name:os-${o.id}">
+        <div class="n">OS #${o.numero} · ${esc(o.mecanico)}</div>
+        <b>${esc(c.modelo||'')} — ${esc(c.placa||'')}</b>
+        <div class="meta">${esc(c.nome)}</div>
+        <div class="meta">${o.itens.map(i=>esc(i.servico)).join(', ')}</div>
+        ${o.obs ? `<div class="meta" style="margin-top:4px"><i>“${esc(o.obs)}”</i></div>` : ''}
+        <div class="val">${brl(totalOS(o))}</div>
+        <div class="acts">${acoesOS(o)}</div>
+      </div>`}).join('') || '<div class="sub" style="padding:4px 2px">Nenhum carro aqui.</div>'}
+    </div>`; };
+  const pagasHoje = db.ordens.filter(o => o.status==='paga' && new Date(o.pagaEm).toDateString() === new Date().toDateString());
+  M(`
+  <div class="head"><div><h1>Quadro da oficina</h1>
+    <div class="stats"><span><b>${os.length}</b> no pátio</span><span><b>${os.filter(o=>o.status==='andamento').length}</b> em andamento</span><span><b>${os.filter(o=>o.status==='concluida').length}</b> prontos para entregar</span><span><b>${pagasHoje.length}</b> entregues hoje</span></div></div>
+    <div style="display:flex;gap:8px">
+      <select onchange="filtroMec=this.value;telaQuadro()" style="width:auto" data-testid="filtro-mecanico">
+        <option value="todos">Todos os mecânicos</option>${db.mecanicos.map(m=>`<option ${filtroMec===m?'selected':''}>${esc(m)}</option>`).join('')}
+      </select>
+      <button class="btn red" onclick="novaOS()">+ Nova ordem</button>
+    </div></div>
+  <div class="board" style="grid-template-columns:repeat(3,minmax(240px,1fr))">${col('aberta')}${col('andamento')}${col('concluida')}</div>`);
+}
+
+/* ================= TABELA DE MÃO DE OBRA ================= */
+function telaServicos(){
+  const podeEditar = true;
+  M(`
+  <div class="head"><div><h1>Tabela de mão de obra</h1><div class="sub">Preços sugeridos — podem ser ajustados em cada OS</div></div></div>
+  <div class="grid g2">
+    <div class="card">
+      <table><thead><tr><th>Serviço</th><th class="num">Preço</th><th></th></tr></thead><tbody>
+      ${db.servicos.map((s,i) => `<tr><td>${esc(s.nome)}</td><td class="num">${brl(s.preco)}</td>
+        <td class="num">${podeEditar?`<button class="btn ghost sm" onclick="db.servicos.splice(${i},1);salvar();telaServicos()">Remover</button>`:''}</td></tr>`).join('')}
+      </tbody></table>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h2>Novo serviço</h2>
+        <form onsubmit="event.preventDefault();const f=new FormData(this);db.servicos.push({nome:f.get('nome').trim(),preco:Number(f.get('preco'))});salvar();telaServicos()">
+          <div class="row"><label>Nome<input name="nome" required></label><label>Preço (R$)<input name="preco" type="number" min="0" step="0.01" required></label></div>
+          <button class="btn red">Adicionar</button>
+        </form></div>
+      <div class="card"><h2>Mecânicos</h2>
+        <p class="sub" style="margin-bottom:10px">${db.mecanicos.map(esc).join(' · ')}</p>
+        <form onsubmit="event.preventDefault();const n=new FormData(this).get('nome').trim();if(n&&!db.mecanicos.includes(n)){db.mecanicos.push(n);salvar()}telaServicos()">
+          <div class="row"><label>Adicionar mecânico<input name="nome" required></label></div>
+          <button class="btn">Adicionar</button>
+        </form></div>
+    </div>
+  </div>`);
+}
+
+/* ================= PAINEL DO DONO ================= */
+let periodo = 'mes', animarFat = false;
+function telaFaturamento(){
+  const agora = new Date(), hoje0 = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()).getTime();
+  const ini = {hoje: hoje0, semana: hoje0 - ((agora.getDay()+6)%7)*864e5, mes: new Date(agora.getFullYear(), agora.getMonth(), 1).getTime(), ano: new Date(agora.getFullYear(),0,1).getTime()};
+  const pagas = db.ordens.filter(o => o.status === 'paga');
+  const soma = desde => pagas.filter(o => o.pagaEm >= desde).reduce((s,o) => s + totalOS(o), 0);
+  const noPeriodo = pagas.filter(o => o.pagaEm >= ini[periodo]);
+  const fatPer = noPeriodo.reduce((s,o)=>s+totalOS(o),0);
+  const ticket = noPeriodo.length ? fatPer / noPeriodo.length : 0;
+  const aReceber = db.ordens.filter(o => o.status !== 'paga').reduce((s,o)=>s+totalOS(o),0);
+
+  // últimos 14 dias
+  const dias = [...Array(14)].map((_,k) => { const d0 = hoje0 - (13-k)*864e5; return {d0, v: pagas.filter(o => o.pagaEm >= d0 && o.pagaEm < d0+864e5).reduce((s,o)=>s+totalOS(o),0)}; });
+  const max = Math.max(...dias.map(d=>d.v), 1);
+
+  const agrupa = fn => { const m = {}; noPeriodo.forEach(o => fn(o, m)); return Object.entries(m).sort((a,b)=>b[1]-a[1]); };
+  const porServ = agrupa((o,m) => { const tot = o.itens.reduce((s,i)=>s+i.valor,0)||1; o.itens.forEach(i => m[i.servico] = (m[i.servico]||0) + i.valor * totalOS(o)/tot); }).slice(0,6);
+  const porMec = agrupa((o,m) => m[o.mecanico] = (m[o.mecanico]||0) + totalOS(o));
+  const porForma = agrupa((o,m) => m[o.forma] = (m[o.forma]||0) + totalOS(o));
+  const rank = arr => arr.length ? `<div class="rank">${arr.map(([k,v]) => `<div><span>${esc(k)}</span><b>${brl(v)}</b><div class="track"><i style="width:${v/arr[0][1]*100}%"></i></div></div>`).join('')}</div>` : '<div class="empty" style="padding:20px 0;text-align:left">Nenhum pagamento neste período.</div>';
+  const nomes = {hoje:'Hoje', semana:'Esta semana', mes:'Este mês', ano:'Este ano'};
+
+  M(`
+  <div class="head"><div><h1>Faturamento</h1><div class="sub">Entram aqui só as ordens já pagas.</div></div>
+    ${db.ordens.length ? '' : `<button class="btn ghost sm" onclick="carregarExemplo()" data-testid="carregar-exemplo">Carregar dados de exemplo</button>`}
+  </div>
+  <div class="seg" role="group" aria-label="Período">
+    ${Object.keys(nomes).map(p => `<button aria-pressed="${periodo===p}" onclick="periodo='${p}';telaFaturamento()" data-testid="periodo-${p}"><span>${nomes[p]}</span><b data-testid="fat-${p}">${brl(soma(ini[p]))}</b></button>`).join('')}
+  </div>
+  <div class="card resumo" style="margin-bottom:16px">
+    <div class="big"><span>Faturado · ${nomes[periodo].toLowerCase()}</span><b data-testid="fat-periodo">${brl(fatPer)}</b></div>
+    <dl>
+      <div><dt>Serviços pagos</dt><dd data-testid="qtd-periodo">${noPeriodo.length}</dd></div>
+      <div><dt>Ticket médio</dt><dd>${brl(ticket)}</dd></div>
+      <div><dt>A receber</dt><dd class="${aReceber ? 'alerta' : ''}" data-testid="a-receber">${brl(aReceber)}</dd></div>
+    </dl>
+  </div>
+  <div class="card" style="margin-bottom:16px"><h2>Últimos 14 dias</h2>
+    ${dias.some(d=>d.v) ? '' : '<p class="sub" style="margin:-6px 0 4px">Quando uma ordem for paga, o valor aparece aqui no dia do pagamento.</p>'}
+    <div class="bars">${dias.map((d,k) => `<div style="--i:${k}" class="bar ${d.v?'':'zero'}" title="${dia(d.d0)}: ${brl(d.v)}">
+      <small>${d.v ? (d.v>=1000 ? (d.v/1000).toFixed(1).replace('.',',')+'k' : Math.round(d.v)) : ''}</small>
+      <i style="height:${d.v/max*100}%"></i><small>${new Date(d.d0).getDate()}/${new Date(d.d0).getMonth()+1}</small></div>`).join('')}</div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+    <div class="card"><h2>Serviços que mais faturaram</h2>${rank(porServ)}</div>
+    <div class="card"><h2>Por mecânico</h2>${rank(porMec)}</div>
+    <div class="card"><h2>Por forma de pagamento</h2>${rank(porForma)}</div>
+  </div>`);
+  if (telaAnterior !== 'faturamento' || animarFat) document.getElementById('main').classList.add('entra');
+  animarFat = false;
+}
+
+/* Dados de exemplo para demonstração */
+function carregarExemplo(){
+  const nomes = [['Francisco Silva','Gol 1.0','QRS4B21'],['Maria das Graças','Onix LT','PSA7C90'],['Antônio Pereira','Strada Working','OIL2D45'],
+    ['José Ribamar','Hilux SRV','NXT8E12'],['Raimunda Costa','HB20 Comfort','QWE3F67'],['Pedro Henrique','Uno Way','MAR5G01'],['Luciana Sousa','Palio Fire','CAX1H33']];
+  nomes.forEach(([nome, modelo, placa], k) => db.clientes.push({id: uid(), nome, modelo, placa, ano: 2010+k, telefone: `(99) 9${8100+k*37}-${1200+k*311}`, cpf:'', criadoEm: Date.now()}));
+  const formas = ['Pix','Pix','Dinheiro','Cartão de débito','Cartão de crédito'];
+  for (let k = 0; k < 40; k++) {
+    const diasAtras = Math.floor(Math.random()*30), t = Date.now() - diasAtras*864e5 - Math.random()*3e7;
+    const n = 1 + Math.floor(Math.random()*2);
+    const itens = [...Array(n)].map(() => { const s = db.servicos[Math.floor(Math.random()*db.servicos.length)]; return {servico: s.nome, valor: s.preco}; });
+    const status = k < 5 ? ['aberta','andamento','andamento','concluida','aberta'][k] : 'paga';
+    db.ordens.push({id: uid(), numero: db.seq++, clienteId: db.clientes[k % db.clientes.length].id, mecanico: db.mecanicos[k % 3], obs:'', desconto: 0, itens,
+      status, criadaEm: status==='paga'? t : Date.now(), pagaEm: status==='paga'? t : null, forma: status==='paga'? formas[k%5] : null});
+  }
+  db.ordens.sort((a,b) => b.numero - a.numero);
+  salvar(); toast('Dados de exemplo carregados'); animarFat = true; telaFaturamento();
+}
+
+/* lista de sugestões de serviços para o formulário da OS */
+document.body.insertAdjacentHTML('beforeend', `<datalist id="lista-servicos"></datalist>`);
+const _abrir = abrirFormOS;
+abrirFormOS = o => { document.getElementById('lista-servicos').innerHTML = db.servicos.map(s => `<option value="${esc(s.nome)}">`).join(''); _abrir(o); };
+</script>
+</body>
+</html>
